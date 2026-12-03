@@ -1,0 +1,113 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/admin/admin)
+        && get(/databases/$(database)/documents/admin/admin).data.email == request.auth.token.email
+        && get(/databases/$(database)/documents/admin/admin).data.role == "admin";
+    }
+
+    match /users/{userId} {
+      allow create: if request.auth != null
+        && request.auth.uid == userId
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'email', 'createdAt'])
+        && request.resource.data.uid == userId
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.name is string
+        && request.resource.data.createdAt == request.time;
+      allow read: if request.auth != null && request.auth.uid == userId;
+      allow update, delete: if false;
+    }
+
+    match /orders/{orderId} {
+      function validOrderSizes(sizes, stock, pieces) {
+        return sizes is map
+          && sizes.keys().hasOnly(['S', 'M', 'L', 'XL', '2XL', '3XL'])
+          && sizes.keys().hasAll(['S', 'M', 'L', 'XL', '2XL', '3XL'])
+          && sizes.S is int && sizes.S >= 0 && sizes.S <= stock.S
+          && sizes.M is int && sizes.M >= 0 && sizes.M <= stock.M
+          && sizes.L is int && sizes.L >= 0 && sizes.L <= stock.L
+          && sizes.XL is int && sizes.XL >= 0 && sizes.XL <= stock.XL
+          && sizes['2XL'] is int && sizes['2XL'] >= 0 && sizes['2XL'] <= stock['2XL']
+          && sizes['3XL'] is int && sizes['3XL'] >= 0 && sizes['3XL'] <= stock['3XL']
+          && sizes.S + sizes.M + sizes.L + sizes.XL + sizes['2XL'] + sizes['3XL'] == pieces;
+      }
+
+      function validBuyerOrder() {
+        let data = request.resource.data;
+        let productPath = /databases/$(database)/documents/products/$(data.productId);
+        let product = get(productPath).data;
+        return request.auth != null
+          && data.keys().hasOnly([
+            'productId', 'productName', 'imageUrl', 'sku', 'unitPrice', 'pieces', 'total',
+            'deliveryFee', 'customerName', 'deliveryAddress', 'deliveryMethod', 'details',
+            'productionNotes', 'sizeBreakdown', 'receiptPublicId', 'receiptVersion', 'receiptFormat', 'userId',
+            'status', 'estimatedDelivery', 'amountPaid', 'paymentStatus', 'proofStatus', 'placedAt'
+          ])
+          && data.keys().hasAll([
+            'productId', 'productName', 'imageUrl', 'sku', 'unitPrice', 'pieces', 'total',
+            'deliveryFee', 'customerName', 'deliveryAddress', 'deliveryMethod', 'details',
+            'productionNotes', 'sizeBreakdown', 'receiptPublicId', 'receiptVersion', 'receiptFormat', 'userId',
+            'status', 'estimatedDelivery', 'amountPaid', 'paymentStatus', 'proofStatus', 'placedAt'
+          ])
+          && data.userId == request.auth.uid
+          && data.productId is string
+          && exists(productPath)
+          && product.availability == 'in_stock'
+          && data.productName == product.productName
+          && data.imageUrl == product.imageUrl
+          && data.sku == product.sku
+          && data.unitPrice == product.price
+          && data.pieces is int && data.pieces > 0
+          && data.deliveryFee == 150
+          && data.total == data.unitPrice * data.pieces
+          && validOrderSizes(data.sizeBreakdown, product.stockBySize, data.pieces)
+          && data.customerName is string && data.customerName.size() > 0 && data.customerName.size() <= 100
+          && data.deliveryAddress is string && data.deliveryAddress.size() > 0 && data.deliveryAddress.size() <= 500
+          && data.deliveryMethod == 'Standard delivery'
+          && data.details is string && data.details.size() <= 500
+          && data.productionNotes is string && data.productionNotes.size() <= 1000
+          && data.receiptPublicId is string
+          && data.receiptPublicId.matches('finishline/receipts/' + request.auth.uid + '/' + orderId + '/[A-Za-z0-9-]+')
+          && data.receiptVersion is int && data.receiptVersion > 0
+          && data.receiptFormat in ['jpg', 'jpeg', 'png', 'webp']
+          && data.status == 'new_order'
+          && data.estimatedDelivery == null
+          && data.amountPaid == 0
+          && data.paymentStatus == 'receipt_submitted'
+          && data.proofStatus == 'awaiting approval'
+          && data.placedAt == request.time;
+      }
+
+      allow read: if (request.auth != null && resource.data.userId == request.auth.uid)
+        || isAdmin();
+      allow create: if validBuyerOrder();
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status in ['new_order', 'in_production', 'in_transit', 'delivered', 'cancelled'];
+      allow create, delete: if false;
+    }
+
+    match /products/{productId} {
+      allow read: if true;
+      allow create, update, delete: if request.auth != null
+        && exists(/databases/$(database)/documents/admin/admin)
+        && get(/databases/$(database)/documents/admin/admin).data.email == request.auth.token.email
+        && get(/databases/$(database)/documents/admin/admin).data.role == "admin";
+    }
+
+    match /settings/{settingId} {
+      allow read: if settingId == "productCategories";
+      allow create, update, delete: if settingId == "productCategories" && isAdmin();
+    }
+
+    match /admin/{documentId} {
+      allow get: if request.auth != null
+        && documentId == "admin"
+        && resource.data.email == request.auth.token.email;
+      allow list, create, update, delete: if false;
+    }
+  }
+}
