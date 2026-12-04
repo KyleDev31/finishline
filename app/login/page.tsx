@@ -97,6 +97,7 @@ export default function LoginPage() {
               </form>
 
               <a href="/signup" className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-[#008bab] hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#008bab]">New to Finishline? Create an account <span aria-hidden="true">→</span></a>
+              <a href="/shop" className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-[#657d86] hover:text-[#008bab] hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#008bab]">Continue as guest <span aria-hidden="true">→</span></a>
               <p className="mt-5 text-xs leading-5 text-[#657d86]">Your account keeps your team orders in one place.</p>
             </div>
           </div>

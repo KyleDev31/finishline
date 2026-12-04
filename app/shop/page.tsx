@@ -85,11 +85,6 @@ export default function ShopPage() {
     try {
       const unsubscribeAuth = observeAuthState(
         (currentUser) => {
-          if (!currentUser) {
-            router.replace("/login")
-            return
-          }
-
           setUser(currentUser)
           setIsLoading(false)
           try {
@@ -261,14 +256,6 @@ export default function ShopPage() {
     )
   }
 
-  if (!user) {
-    return (
-      <main className="flex min-h-screen items-center justify-center bg-[#f4f8f7] px-6 text-center text-sm text-red-700" role="alert">
-        {errorMessage || "Please log in to view the shop."}
-      </main>
-    )
-  }
-
   const availableProducts = products.filter(
     (product) => product.availability === "in_stock" && product.totalStock > 0,
   )
@@ -309,14 +296,23 @@ export default function ShopPage() {
           <nav className="hidden items-center gap-10 text-xs md:flex" aria-label="Main navigation">
             <a href="/shop" className="font-bold text-[#008bab]">Shop jerseys</a>
             <a href="/orders" className="text-[#34464c] transition hover:text-[#008bab]">My orders</a>
-            <a href="#about" className="text-[#34464c] transition hover:text-[#008bab]">About us</a>
+            <a href="/about" className="text-[#34464c] transition hover:text-[#008bab]">About us</a>
           </nav>
 
           <div className="flex items-center gap-3">
-            <span className="hidden max-w-[180px] truncate text-xs text-[#657d86] sm:inline">{user.email}</span>
-            <button type="button" onClick={handleLogout} disabled={isLoggingOut} className="rounded-md px-3 py-2 text-xs font-bold text-[#008bab] transition hover:bg-[#eef8fa] disabled:opacity-60">
-              {isLoggingOut ? "Logging out..." : "Log out"}
-            </button>
+            {user ? (
+              <>
+                <span className="hidden max-w-[180px] truncate text-xs text-[#657d86] sm:inline">{user.email}</span>
+                <button type="button" onClick={handleLogout} disabled={isLoggingOut} className="rounded-md px-3 py-2 text-xs font-bold text-[#008bab] transition hover:bg-[#eef8fa] disabled:opacity-60">
+                  {isLoggingOut ? "Logging out..." : "Log out"}
+                </button>
+              </>
+            ) : (
+              <>
+                <a href="/login" className="rounded-md px-3 py-2 text-xs font-bold text-[#008bab] transition hover:bg-[#eef8fa]">Log in</a>
+                <a href="/signup" className="rounded-md bg-[#d7f451] px-3 py-2 text-xs font-bold text-[#102d34] transition hover:bg-[#c9eb3d]">Create account</a>
+              </>
+            )}
           </div>
         </div>
       </header>
@@ -429,8 +425,8 @@ export default function ShopPage() {
                         <p className="mt-1 text-base font-bold text-[#557d26] sm:text-lg">{formatCurrency(product.price)}</p>
                         <p className="mt-2 line-clamp-2 text-sm text-[#657d86]">{product.description}</p>
                         <p className="mt-3 text-[10px] text-[#829198] sm:text-xs">Sizes: {product.sizesAvailable.join(" · ") || "Contact us"}</p>
-                        <button type="button" onClick={() => openCheckout(product)} className="mt-4 w-full rounded-lg bg-[#d7f451] px-2 py-2 text-xs font-bold text-[#102d34] transition hover:bg-[#c9eb3d] sm:px-4 sm:py-2.5 sm:text-sm">
-                          Order this jersey
+                        <button type="button" onClick={() => user ? openCheckout(product) : router.push("/login?next=shop")} className="mt-4 w-full rounded-lg bg-[#d7f451] px-2 py-2 text-xs font-bold text-[#102d34] transition hover:bg-[#c9eb3d] sm:px-4 sm:py-2.5 sm:text-sm">
+                          {user ? "Order this jersey" : "Log in to order"}
                         </button>
                       </div>
                     </article>

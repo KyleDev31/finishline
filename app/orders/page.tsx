@@ -167,7 +167,7 @@ export default function OrdersPage() {
           <nav className="hidden items-center gap-10 text-xs md:flex" aria-label="Main navigation">
             <a href="/shop" className="text-[#34464c] transition hover:text-[#008bab]">Shop jerseys</a>
             <a href="/orders" aria-current="page" className="font-bold text-[#008bab]">My orders</a>
-            <a href="/shop#about" className="text-[#34464c] transition hover:text-[#008bab]">About us</a>
+            <a href="/about" className="text-[#34464c] transition hover:text-[#008bab]">About us</a>
           </nav>
 
           <div className="flex items-center gap-3">

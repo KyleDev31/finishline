@@ -92,7 +92,7 @@ export default function Page() {
             <a href="/shop" aria-label="Finishline home" className="mb-7 flex justify-center lg:hidden">
               <FinishlineMark />
             </a>
-            <a href="#shop" className="inline-flex items-center gap-2 text-sm font-semibold text-[#008bab] transition hover:text-[#006f88] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#008bab]">
+            <a href="/shop" className="inline-flex items-center gap-2 text-sm font-semibold text-[#008bab] transition hover:text-[#006f88] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#008bab]">
               <span aria-hidden="true">←</span> Back to shop
             </a>
 
@@ -131,6 +131,7 @@ export default function Page() {
                 </button>
               </form>
               <a href="/login" className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-[#008bab] hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#008bab]">Already have an account? Log in <span aria-hidden="true">→</span></a>
+              <a href="/shop" className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-[#657d86] hover:text-[#008bab] hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#008bab]">Continue as guest <span aria-hidden="true">→</span></a>
               <p className="mt-5 text-xs leading-5 text-[#657d86]">Use your team&apos;s email to keep order updates together.</p>
             </div>
           </div>
